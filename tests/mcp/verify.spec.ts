@@ -358,6 +358,34 @@ test('browser_verify_list_visible (hidden item)', {
   });
 });
 
+test('browser_verify_list_visible (item text is a part of another item)', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/ISSUE' } }, async ({ client, server }) => {
+  server.setContent('/', `
+    <title>Test Page</title>
+    <ul><li>Apple pie</li><li>Apple</li></ul>
+  `, 'text/html');
+
+  await client.callTool({
+    name: 'browser_navigate',
+    arguments: { url: server.PREFIX },
+  });
+
+  expect(await client.callTool({
+    name: 'browser_verify_list_visible',
+    arguments: {
+      element: 'Fruits',
+      target: 'e2',
+      items: ['Apple pie', 'Apple'],
+    },
+  })).toHaveResponse({
+    result: 'Done',
+    code: `await expect(page.locator('body')).toMatchAriaSnapshot(\`
+  - list:
+    - listitem: "Apple pie"
+    - listitem: "Apple"
+  \`);`,
+  });
+});
+
 test('browser_verify_value (textbox)', async ({ client, server }) => {
   server.setContent('/', `
     <title>Test Page</title>
