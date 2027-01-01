@@ -62,7 +62,7 @@ const pressSequentially = defineTabTool({
   },
 
   handle: async (tab, params, response, signal) => {
-    response.addCode(`// Press ${params.text}`);
+    response.addCode(`// Press ${params.text.replace(/\r?\n/g, '\\n')}`);
     response.addCode(`await page.keyboard.type(${escapeWithQuotes(params.text)});`);
     await tab.page.keyboard.type(params.text);
     signal.throwIfAborted();

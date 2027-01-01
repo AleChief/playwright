@@ -36,3 +36,14 @@ test('keydown keyup', async ({ cli, server }) => {
   const { inlineSnapshot } = await cli('snapshot');
   expect(inlineSnapshot).toBe(`- textbox [active] [ref=e2]: h`);
 });
+
+test('type with a line break', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/ISSUE' } }, async ({ cli, server }) => {
+  server.setContent('/', `<textarea></textarea>`, 'text/html');
+  await cli('open', server.PREFIX);
+  await cli('click', 'e2');
+  const { output } = await cli('type', 'Hello\nworld');
+  expect(output).toContain([
+    `// Press Hello\\nworld`,
+    `await page.keyboard.type('Hello\\nworld');`,
+  ].join('\n'));
+});
