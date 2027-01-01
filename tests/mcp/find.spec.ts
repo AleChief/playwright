@@ -361,3 +361,20 @@ test('browser_find maxResults option', async ({ client, server }) => {
     isError: true,
   });
 });
+
+test('browser_find matches text with quotes', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/ISSUE' } }, async ({ client, server }) => {
+  server.setContent('/', `
+    <button>Save "Draft" copy</button>
+    <button>Don't show: again</button>
+  `, 'text/html');
+  await client.callTool({ name: 'browser_navigate', arguments: { url: server.PREFIX } });
+
+  for (const args of [{ text: 'Save "Draft"' }, { regex: 'Save "\\w+" copy' }, { text: `Don't show: again` }]) {
+    expect(await client.callTool({
+      name: 'browser_find',
+      arguments: args,
+    })).toHaveResponse({
+      result: expect.stringContaining('Found 1 match for'),
+    });
+  }
+});
