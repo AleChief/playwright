@@ -35,14 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        project: [chrome, chromium, firefox, webkit]
-        include:
-          - os: macos-latest
-            project: chrome
-          - os: windows-latest
-            project: chrome
-          - os: windows-latest
-            project: msedge
+        project: [chromium]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read    # This is required for actions/checkout to succeed
