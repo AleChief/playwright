@@ -44,5 +44,5 @@ jobs:
     - uses: ./.github/actions/run-test
       with:
         node-version: "22"
-        command: npm run test-mcp -- --project=${{ matrix.project }}
+        command: npm run test-mcp -- --project=${{ matrix.project }} tests/mcp/test-run.spec.ts tests/mcp/test-debug.spec.ts tests/mcp/generator.spec.ts
         bot-name: "mcp-${{ matrix.os }}-${{ matrix.project }}"

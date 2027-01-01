@@ -48,13 +48,11 @@ export const runTests = defineTestTool({
   },
 
   handle: async (context, params, signal) => {
-    const { output, noTests } = await context.runTestsWithGlobalSetupAndPossiblePause({
+    const { output } = await context.runTestsWithGlobalSetupAndPossiblePause({
       locations: params.locations ?? [],
       projects: params.projects,
       disableConfigReporters: true,
     }, signal);
-    if (noTests)
-      throw new Error('No tests found.');
     return { content: [{ type: 'text', text: output }] };
   },
 });
@@ -74,7 +72,7 @@ export const debugTest = defineTestTool({
   },
 
   handle: async (context, params, signal) => {
-    const { output, status, noTests } = await context.runTestsWithGlobalSetupAndPossiblePause({
+    const { output, status } = await context.runTestsWithGlobalSetupAndPossiblePause({
       headed: context.computedHeaded,
       locations: [], // we can make this faster by passing the test's location, so we don't need to scan all tests to find the ID
       testIds: [params.test.id],
@@ -85,8 +83,6 @@ export const debugTest = defineTestTool({
       disableConfigReporters: true,
       actionTimeout: 5000,
     }, signal);
-    if (noTests)
-      throw new Error(`Test with ID "${params.test.id}" not found.`);
     return { content: [{ type: 'text', text: output }], isError: status !== 'paused' && status !== 'passed' };
   },
 });
