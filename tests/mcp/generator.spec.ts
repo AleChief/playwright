@@ -311,3 +311,32 @@ test('should respect custom test id', async ({ startClient }) => {
     code: `await page.getByTestId('submit').click();`,
   });
 });
+
+test('should call every browser tool that is listed', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/ISSUE' } }, async ({ startClient }) => {
+  await writeFiles({
+    'a.test.ts': `
+      import { test, expect } from '@playwright/test';
+      test('template', async ({ page }) => {
+        await page.setContent('<label><input type=checkbox>Agree</label>');
+      });
+    `,
+  });
+
+  const { client } = await startClient();
+  await client.callTool({
+    name: 'generator_setup_page',
+    arguments: { plan: 'Test plan', seedFile: 'a.test.ts' },
+  });
+
+  expect(await client.callTool({
+    name: 'browser_check',
+    arguments: { element: 'Agree', target: 'getByLabel("Agree")', intent: 'Agree' },
+  })).toHaveResponse({
+    code: `await page.getByLabel('Agree').check();`,
+  });
+  expect(await client.callTool({
+    name: 'browser_cookie_list',
+  })).toHaveResponse({
+    result: 'No cookies found',
+  });
+});

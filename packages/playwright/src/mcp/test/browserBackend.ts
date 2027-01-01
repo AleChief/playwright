@@ -37,7 +37,7 @@ export type BrowserMCPResponse = {
 
 export function createCustomMessageHandler(testInfo: TestInfoImpl, context: playwright.BrowserContext) {
   let backend: tools.BrowserBackend | undefined;
-  const config: tools.ContextConfig = { capabilities: ['testing'] };
+  const config: tools.ContextConfig = {};
   let tools: typeof import('playwright-core/lib/coreBundle').tools | undefined;
 
   context.once('close', () => {
@@ -48,11 +48,10 @@ export function createCustomMessageHandler(testInfo: TestInfoImpl, context: play
   return async (data: BrowserMCPRequest): Promise<BrowserMCPResponse> => {
     if (!tools)
       ({ tools } = require('playwright-core/lib/coreBundle') as typeof import('playwright-core/lib/coreBundle'));
-    const toolList = tools.filteredTools(config);
     if (data.initialize) {
       if (backend)
         throw new Error('MCP backend is already initialized');
-      backend = new tools.BrowserBackend(config, context, toolList);
+      backend = new tools.BrowserBackend(config, context, tools.browserTools);
       await backend.initialize(data.initialize.clientInfo);
       const pausedMessage = await generatePausedMessage(tools, testInfo, context);
       return { initialize: { pausedMessage } };
